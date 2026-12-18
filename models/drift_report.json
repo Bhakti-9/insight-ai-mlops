@@ -1,0 +1,49 @@
+{
+    "reference_rows": 3500,
+    "incoming_rows": 1500,
+    "p_value_threshold": 0.05,
+    "simulation_used": true,
+    "drift_detected": true,
+    "drifted_features": [
+        "monthly_charges",
+        "support_calls",
+        "contract"
+    ],
+    "results": [
+        {
+            "feature": "age",
+            "type": "numerical",
+            "test": "Kolmogorov-Smirnov",
+            "p_value": 0.6868556575199647,
+            "drift_detected": false
+        },
+        {
+            "feature": "monthly_charges",
+            "type": "numerical",
+            "test": "Kolmogorov-Smirnov",
+            "p_value": 7.426649380356923e-87,
+            "drift_detected": true
+        },
+        {
+            "feature": "tenure",
+            "type": "numerical",
+            "test": "Kolmogorov-Smirnov",
+            "p_value": 0.08581027227541449,
+            "drift_detected": false
+        },
+        {
+            "feature": "support_calls",
+            "type": "numerical",
+            "test": "Kolmogorov-Smirnov",
+            "p_value": 3.4646453181019005e-168,
+            "drift_detected": true
+        },
+        {
+            "feature": "contract",
+            "type": "categorical",
+            "test": "Chi-square",
+            "p_value": 2.6804146398124326e-127,
+            "drift_detected": true
+        }
+    ]
+}

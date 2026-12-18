@@ -1,0 +1,17 @@
+{
+    "selected_experiment": "Baseline Configuration",
+    "selected_threshold": 0.3,
+    "baseline_test_metrics": {
+        "accuracy": 0.8387,
+        "precision": 0.6792,
+        "recall": 0.2571,
+        "f1_score": 0.3731
+    },
+    "candidate_test_metrics": {
+        "accuracy": 0.792,
+        "precision": 0.4506,
+        "recall": 0.5214,
+        "f1_score": 0.4834
+    },
+    "f1_improved": true
+}

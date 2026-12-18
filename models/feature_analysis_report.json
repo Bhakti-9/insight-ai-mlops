@@ -1,0 +1,34 @@
+{
+    "numeric_feature_analysis": {
+        "Correct": {
+            "age": 43.76,
+            "monthly_charges": 62.79,
+            "tenure": 36.9,
+            "support_calls": 1.94
+        },
+        "False Negative": {
+            "age": 44.66,
+            "monthly_charges": 72.26,
+            "tenure": 31.12,
+            "support_calls": 2.25
+        },
+        "False Positive": {
+            "age": 39.59,
+            "monthly_charges": 93.32,
+            "tenure": 21.48,
+            "support_calls": 2.78
+        }
+    },
+    "contract_analysis": {
+        "Monthly": {
+            "Correct": 0.67,
+            "False Negative": 0.745,
+            "False Positive": 1.0
+        },
+        "Yearly": {
+            "Correct": 0.33,
+            "False Negative": 0.255,
+            "False Positive": 0.0
+        }
+    }
+}

@@ -1,0 +1,27 @@
+{
+    "project": "Insight AI",
+    "baseline_f1_score": 0.3333,
+    "current_f1_score": 0.3333333333333333,
+    "performance_degraded": false,
+    "drifted_features": [
+        "monthly_charges",
+        "support_calls",
+        "contract"
+    ],
+    "findings": [
+        "Changes were detected in incoming feature distributions.",
+        "The configured performance rule did not flag degradation."
+    ],
+    "possible_causes": [
+        "Monthly charges have changed. Check pricing changes or customer mix.",
+        "Support-call frequency has changed. Check for service issues or changes in support usage.",
+        "Contract category proportions have changed. Check whether the customer mix or contract offerings changed."
+    ],
+    "recommendations": [
+        "Review monthly_charges distributions and confirm whether pricing has changed.",
+        "Review support-call trends and investigate whether customer support demand has increased.",
+        "Compare contract category counts with the reference data.",
+        "Continue monitoring and evaluate on new labelled data to confirm whether performance remains stable."
+    ],
+    "note": "Possible causes are hypotheses based on observed drift. They are not proven causal explanations. Current performance was evaluated on a held-out validation split, not new production data."
+}

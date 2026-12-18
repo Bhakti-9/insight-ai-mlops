@@ -1,8 +1,15 @@
+
 pandas
 numpy
-scikit-learn
+scikit-learn==1.9.0
 xgboost
 matplotlib
 seaborn
 joblib
 mlflow
+shap
+fastapi
+uvicorn
+streamlit
+requests
+python-multipart

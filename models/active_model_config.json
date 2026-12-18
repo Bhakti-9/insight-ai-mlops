@@ -1,0 +1,6 @@
+{
+    "model_type": "baseline",
+    "threshold": 0.5,
+    "status": "active",
+    "rollback_reason": "Restored original baseline model"
+}

@@ -1,0 +1,13 @@
+{
+    "model_path": "C:\\ai-mlops-assistant\\models\\experiments\\best_candidate_model.pkl",
+    "threshold": 0.3,
+    "selected_experiment": "Baseline Configuration",
+    "validation_f1": 0.5017,
+    "test_metrics": {
+        "accuracy": 0.792,
+        "precision": 0.4506,
+        "recall": 0.5214,
+        "f1_score": 0.4834
+    },
+    "status": "rolled_back"
+}
