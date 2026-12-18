@@ -74,7 +74,7 @@ Insight-AI/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Bhakti-9/insight-ai-mlops.git
 cd ai-mlops-assistant
 ```
 
