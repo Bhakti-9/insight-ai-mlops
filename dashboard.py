@@ -109,6 +109,7 @@ with st.sidebar:
             "AI Recommendations",
             "Experiments & Model Optimization",
             "Churn Prediction",
+            "Custom Model Evaluation",
         ],
     )
     st.divider()
@@ -1123,6 +1124,442 @@ elif page == "Churn Prediction":
 
         except (KeyError, TypeError, ValueError) as error:
             st.error(f"Could not display the explanation: {error}")
+
+
+# ---------- Custom Model Evaluation ----------
+
+elif page == "Custom Model Evaluation":
+    st.header("Custom Model Evaluation")
+
+    st.write(
+        "Upload your own trusted scikit-learn classification model "
+        "and evaluation dataset to analyze its performance."
+    )
+
+    st.warning(
+        "Only upload model files that you created and trust. "
+        "Pickle/joblib files can execute code when loaded."
+    )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        model_file = st.file_uploader(
+            "Upload trained model",
+            type=["pkl", "joblib"],
+            key="custom_model_file"
+        )
+
+    with col2:
+        dataset_file = st.file_uploader(
+            "Upload evaluation CSV",
+            type=["csv"],
+            key="custom_dataset_file"
+        )
+
+    if dataset_file is not None:
+        try:
+            preview_data = pd.read_csv(dataset_file)
+
+            st.subheader("Dataset Preview")
+            st.write(f"Rows: {len(preview_data)}")
+            st.dataframe(preview_data.head(5), use_container_width=True)
+
+            target_column = st.selectbox(
+                "Select target column",
+                options=list(preview_data.columns),
+                key="custom_target_column"
+            )
+
+            labels = list(
+                preview_data[target_column].dropna().unique()
+            )
+
+            if len(labels) == 2:
+                positive_label = st.selectbox(
+                    "Select positive class",
+                    options=labels,
+                    key="custom_positive_label"
+                )
+
+                st.caption(
+                    "The positive class is the outcome the model "
+                    "should identify."
+                )
+
+                if st.button(
+                    "Evaluate Custom Model",
+                    type="primary",
+                    disabled=model_file is None
+                ):
+                    with st.spinner("Evaluating your model..."):
+                        try:
+                            files = {
+                                "model_file": (
+                                    model_file.name,
+                                    model_file.getvalue()
+                                ),
+                                "dataset_file": (
+                                    dataset_file.name,
+                                    dataset_file.getvalue()
+                                )
+                            }
+
+                            form_data = {
+                                "target_column": str(target_column),
+                                "positive_label": str(positive_label)
+                            }
+
+                            response = requests.post(
+                                f"{API_URL}/custom-model/evaluate",
+                                files=files,
+                                data=form_data,
+                                timeout=180
+                            )
+
+                            response.raise_for_status()
+                            result = response.json()
+
+                            st.download_button(
+    label="Download Evaluation Report (JSON)",
+    data=__import__("json").dumps(result, indent=4),
+    file_name="custom_model_evaluation_report.json",
+    mime="application/json"
+)
+
+                            st.success("Model evaluation completed!")
+
+                            st.subheader("Performance Metrics")
+
+                            metrics = result["metrics"]
+                            metric_columns = st.columns(4)
+
+                            metric_columns[0].metric(
+                                "Accuracy",
+                                f"{metrics['accuracy']:.2%}"
+                            )
+                            metric_columns[1].metric(
+                                "Precision",
+                                f"{metrics['precision']:.2%}"
+                            )
+                            metric_columns[2].metric(
+                                "Recall",
+                                f"{metrics['recall']:.2%}"
+                            )
+                            metric_columns[3].metric(
+                                "F1 Score",
+                                f"{metrics['f1_score']:.2%}"
+                            )
+
+                            st.divider()
+
+                            st.subheader("Confusion Matrix")
+
+                            confusion = result["confusion_matrix"]
+
+                            confusion_df = pd.DataFrame(
+                                confusion["matrix"],
+                                index=[
+                                    f"Actual {label}"
+                                    for label in confusion["labels"]
+                                ],
+                                columns=[
+                                    f"Predicted {label}"
+                                    for label in confusion["labels"]
+                                ]
+                            )
+
+                            st.dataframe(confusion_df)
+
+                            st.caption(
+                                f"True Negatives: {confusion['true_negatives']} | "
+                                f"False Positives: {confusion['false_positives']} | "
+                                f"False Negatives: {confusion['false_negatives']} | "
+                                f"True Positives: {confusion['true_positives']}"
+                            )
+
+                            st.divider()
+
+                            st.subheader("AI Recommendations")
+
+                            for recommendation in result["recommendations"]:
+                                st.markdown(
+                                    f"**{recommendation['priority']} Priority — "
+                                    f"{recommendation['issue']}**"
+                                )
+                                st.write(recommendation["recommendation"])
+
+                            st.divider()
+
+                            st.subheader("Feature Error Analysis")
+
+                            feature_analysis = result.get(
+                                "feature_error_analysis", []
+                            )
+
+                            if feature_analysis:
+                                st.dataframe(
+                                    pd.DataFrame(feature_analysis),
+                                    use_container_width=True
+                                )
+                            else:
+                                st.info(
+                                    "No numeric feature analysis available."
+                                )
+
+                            with st.expander("Classification Report"):
+                                st.json(result["classification_report"])
+
+                            with st.expander("Evaluation Details and Limitations"):
+                                st.json({
+                                    "samples": result["total_samples"],
+                                    "target": result["target_column"],
+                                    "positive_label": result["positive_label"],
+                                    "model": result["model_filename"],
+                                    "dataset": result["dataset_filename"],
+                                    "limitations": result["limitations"]
+                                })
+
+                        except requests.RequestException as error:
+                            st.error(f"Evaluation API request failed: {error}")
+                            if error.response is not None:
+                                st.error(error.response.text)
+
+                        except (KeyError, ValueError, TypeError) as error:
+                            st.error(f"Could not display evaluation: {error}")
+
+            else:
+                st.warning(
+                    "The selected target column must contain exactly "
+                    "two distinct classes for binary classification."
+                )
+
+        except Exception as error:
+            st.error(f"Could not read the evaluation CSV: {error}")
+
+    else:
+        st.info(
+            "Upload a CSV dataset to select its target column "
+            "and configure the evaluation."
+        )
+
+
+    # ---------- Custom Data Drift Detection ----------
+
+    st.divider()
+
+    st.subheader("Custom Data Drift Detection")
+
+    st.write(
+        "Compare a reference dataset with an incoming dataset "
+        "to identify changes in feature distributions."
+    )
+
+    drift_col1, drift_col2 = st.columns(2)
+
+    with drift_col1:
+        reference_file = st.file_uploader(
+            "Upload Reference Dataset (CSV)",
+            type=["csv"],
+            key="custom_drift_reference"
+        )
+
+    with drift_col2:
+        incoming_file = st.file_uploader(
+            "Upload Incoming Dataset (CSV)",
+            type=["csv"],
+            key="custom_drift_incoming"
+        )
+
+    ignored_columns = st.text_input(
+        "Columns to ignore (comma-separated)",
+        value="churn",
+        key="custom_drift_ignored_columns",
+        help="Example: churn, customer_id"
+    )
+
+    if reference_file is not None and incoming_file is not None:
+
+        try:
+            reference_preview = pd.read_csv(reference_file)
+            incoming_preview = pd.read_csv(incoming_file)
+
+            preview_col1, preview_col2 = st.columns(2)
+
+            with preview_col1:
+                st.write("**Reference Dataset**")
+                st.write(f"Rows: {len(reference_preview)}")
+                st.dataframe(
+                    reference_preview.head(5),
+                    use_container_width=True
+                )
+
+            with preview_col2:
+                st.write("**Incoming Dataset**")
+                st.write(f"Rows: {len(incoming_preview)}")
+                st.dataframe(
+                    incoming_preview.head(5),
+                    use_container_width=True
+                )
+
+            if st.button(
+                "Detect Data Drift",
+                type="primary",
+                key="run_custom_drift"
+            ):
+
+                with st.spinner("Analyzing feature distributions..."):
+
+                    drift_files = {
+                        "reference_file": (
+                            reference_file.name,
+                            reference_file.getvalue(),
+                            "text/csv"
+                        ),
+                        "incoming_file": (
+                            incoming_file.name,
+                            incoming_file.getvalue(),
+                            "text/csv"
+                        )
+                    }
+
+                    drift_form_data = {
+                        "ignored_columns": ignored_columns
+                    }
+
+                    try:
+                        drift_response = requests.post(
+                            f"{API_URL}/custom-model/drift",
+                            files=drift_files,
+                            data=drift_form_data,
+                            timeout=180
+                        )
+
+                        drift_response.raise_for_status()
+
+                        drift_result = drift_response.json()
+
+                        st.success("Data drift analysis completed!")
+
+                        st.subheader("Drift Analysis Summary")
+
+                        summary_col1, summary_col2, summary_col3 = (
+                            st.columns(3)
+                        )
+
+                        summary_col1.metric(
+                            "Reference Rows",
+                            drift_result["reference_rows"]
+                        )
+
+                        summary_col2.metric(
+                            "Incoming Rows",
+                            drift_result["incoming_rows"]
+                        )
+
+                        summary_col3.metric(
+                            "Features Analyzed",
+                            drift_result["features_analyzed"]
+                        )
+
+                        if drift_result["drift_detected"]:
+                            st.warning(
+                                "Statistical data drift detected in "
+                                f"{len(drift_result['drifted_features'])} "
+                                "feature(s)."
+                            )
+                        else:
+                            st.success(
+                                "No statistically significant feature "
+                                "drift detected."
+                            )
+
+                        st.subheader("Drifted Features")
+
+                        if drift_result["drifted_features"]:
+                            for feature in drift_result["drifted_features"]:
+                                st.error(f"Drift detected: {feature}")
+                        else:
+                            st.info("No drifted features found.")
+
+                        st.subheader("Feature-Level Analysis")
+
+                        results_df = pd.DataFrame(
+                            drift_result["results"]
+                        )
+
+                        if not results_df.empty:
+
+                            results_df["status"] = results_df[
+                                "drift_detected"
+                            ].map({
+                                True: "Drift Detected",
+                                False: "No Drift"
+                            })
+
+                            st.dataframe(
+                                results_df[
+                                    [
+                                        "feature",
+                                        "type",
+                                        "test",
+                                        "statistic",
+                                        "p_value",
+                                        "status"
+                                    ]
+                                ],
+                                use_container_width=True
+                            )
+
+                        else:
+                            st.info(
+                                "No features were available for analysis."
+                            )
+
+                        st.caption(
+                            f"Statistical significance threshold: "
+                            f"{drift_result['p_value_threshold']}"
+                        )
+
+                        st.download_button(
+                            label="Download Drift Report (JSON)",
+                            data=__import__("json").dumps(
+                                drift_result,
+                                indent=4
+                            ),
+                            file_name="custom_data_drift_report.json",
+                            mime="application/json",
+                            key="download_custom_drift_report"
+                        )
+
+                        with st.expander(
+                            "View Analysis Limitations"
+                        ):
+                            st.json(drift_result["limitations"])
+
+                    except requests.RequestException as error:
+                        st.error(
+                            f"Drift detection API request failed: {error}"
+                        )
+
+                        if error.response is not None:
+                            st.error(error.response.text)
+
+                    except (KeyError, ValueError, TypeError) as error:
+                        st.error(
+                            f"Could not display drift results: {error}"
+                        )
+
+        except Exception as error:
+            st.error(
+                f"Could not read uploaded datasets: {error}"
+            )
+
+    else:
+        st.info(
+            "Upload both a reference dataset and an incoming dataset "
+            "to perform custom data drift detection."
+        )
 
 st.divider()
 st.caption("Insight AI · AI-Powered Intelligent MLOps Assistant")

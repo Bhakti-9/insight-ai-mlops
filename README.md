@@ -1,45 +1,52 @@
-# Insight AI — Intelligent MLOps Monitoring & Optimization Platform
+# InsightAI — AI-Powered Intelligent MLOps Assistant
 
-Insight AI is an AI-powered MLOps platform designed to monitor machine learning models, identify performance issues, analyze their potential root causes, and recommend model improvements.
+InsightAI is an AI-powered MLOps platform designed to monitor machine learning models, detect data drift, investigate model performance issues, identify potential root causes, and recommend model improvements.
+
+Unlike traditional model monitoring dashboards, InsightAI focuses on helping users understand **why a model may be underperforming and what actions can be taken to improve it.**
 
 It follows an intelligent model improvement workflow:
 
-**Diagnose → Recommend → Experiment → Improve → Validate**
+**Monitor → Detect → Diagnose → Recommend → Experiment → Validate → Improve**
 
-The project currently uses a customer churn prediction model as its demonstration use case.
+The project currently demonstrates its capabilities using a customer churn prediction model.
 
 ## Key Features
 
-- **Model Monitoring:** Evaluate model performance using accuracy, precision, recall, and F1-score.
-- **Data Drift Detection:** Identify changes in incoming data compared with baseline data.
-- **Root Cause Analysis:** Investigate prediction errors and potential factors contributing to poor model performance.
-- **Model Explainability:** Use SHAP to understand feature contributions to predictions.
-- **AI Recommendations:** Generate actionable suggestions based on monitoring and diagnostic results.
+- **Model Performance Monitoring:** Evaluate model performance using accuracy, precision, recall, F1-score, and confusion matrix.
+- **Data Drift Detection:** Identify statistical changes in incoming data compared with reference data.
+- **Custom Data Drift Detection:** Upload reference and incoming CSV datasets to identify feature-level distribution changes.
+- **Root Cause Analysis:** Investigate prediction errors, affected features, and potential factors contributing to performance issues.
+- **Model Explainability:** Use SHAP to understand feature contributions to model predictions.
+- **AI-Powered Recommendations:** Generate actionable suggestions based on monitoring and diagnostic findings.
 - **Automated Experimentation:** Test alternative model configurations and decision thresholds.
-- **Candidate Validation:** Compare candidate models against the baseline using validation and test metrics.
-- **Model Promotion:** Apply approval and performance criteria before promoting a candidate.
-- **Model Rollback:** Restore the original baseline model when needed.
-- **REST API:** Access model predictions and platform functionality through FastAPI.
-- **Interactive Dashboard:** Explore monitoring, diagnostics, recommendations, and experiments through Streamlit.
-- **Docker Deployment:** Run the API and dashboard using Docker Compose.
+- **Candidate Model Validation:** Compare candidate models against baseline performance using validation metrics.
+- **Model Promotion and Rollback:** Apply approval and performance criteria before promoting a candidate model, with rollback support.
+- **Custom Model Evaluation:** Evaluate supported trained machine learning models using uploaded datasets and generate performance reports.
+- **REST API:** Access platform functionality through FastAPI endpoints.
+- **Interactive Dashboard:** Explore monitoring, diagnostics, recommendations, experiments, and custom evaluations through Streamlit.
+- **Docker Support:** Run the API and dashboard using Docker Compose.
 
 ## Technology Stack
 
-- Python
-- Scikit-learn
-- Pandas and NumPy
-- SHAP
-- MLflow
-- FastAPI
-- Streamlit
-- Docker and Docker Compose
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Machine Learning | Scikit-learn, XGBoost |
+| Data Processing | Pandas, NumPy |
+| Model Explainability | SHAP |
+| Experiment Tracking | MLflow |
+| Backend | FastAPI |
+| Frontend | Streamlit |
+| Containerization | Docker, Docker Compose |
+| Testing | Pytest |
 
 ## Project Architecture
 
 ```text
-Insight-AI/
+InsightAI/
 ├── data/
 │   └── customer_churn.csv
+│
 ├── models/
 │   ├── experiments/
 │   ├── active_model.pkl
@@ -49,25 +56,42 @@ Insight-AI/
 │   ├── performance_report.json
 │   ├── diagnostic_report.json
 │   └── root_cause_report.json
+│
 ├── src/
 │   ├── api.py
-│   ├── detect_drift.py
-│   ├── experiment_engine.py
-│   ├── explainability.py
-│   ├── feature_error_analysis.py
-│   ├── model_diagnostics.py
-│   ├── model_evaluator.py
-│   ├── monitor_performance.py
-│   ├── recommendation_engine.py
-│   ├── root_cause_analysis.py
 │   ├── train_model.py
-│   └── ...
+│   ├── detect_drift.py
+│   ├── custom_drift_service.py
+│   ├── custom_model_service.py
+│   ├── model_evaluator.py
+│   ├── model_diagnostics.py
+│   ├── feature_error_analysis.py
+│   ├── monitor_performance.py
+│   ├── root_cause_analysis.py
+│   ├── explainability.py
+│   ├── recommendation_engine.py
+│   └── experiment_engine.py
+│
+├── tests/
+│   └── test_model_evaluator.py
+│
 ├── dashboard.py
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
+
+## How InsightAI Works
+
+1. **Monitor:** Evaluate model performance using classification metrics.
+2. **Detect:** Identify statistical changes in reference and incoming datasets.
+3. **Diagnose:** Analyze prediction errors and investigate potential contributing factors.
+4. **Recommend:** Generate suggestions for improving model performance.
+5. **Experiment:** Evaluate alternative model configurations and thresholds.
+6. **Validate:** Compare candidate models against baseline performance.
+7. **Improve:** Promote an approved candidate model or roll back when necessary.
 
 ## Running Locally
 
@@ -133,20 +157,34 @@ Access the application:
 - **Streamlit Dashboard:** http://localhost:8502
 - **FastAPI Documentation:** http://localhost:8000/docs
 
+Check running containers:
+
+```bash
+docker compose ps
+```
+
 Stop the services:
 
 ```bash
 docker compose down
 ```
 
+## Running Tests
+
+Run the automated test suite using Pytest:
+
+```bash
+python -m pytest -v
+```
+
 ## Current Scope
 
-The current implementation demonstrates binary classification model evaluation and optimization using a scikit-learn customer churn model.
+InsightAI currently demonstrates an integrated MLOps workflow using a binary classification customer churn prediction use case. It also supports custom model evaluation and custom dataset drift analysis through uploaded CSV files.
 
-The architecture is intended to evolve toward model registration and evaluation for externally supplied models and datasets, with support for additional model types and ML frameworks.
+The platform combines model monitoring, explainability, diagnostics, recommendations, experimentation, and model management into a unified application.
 
 ## Project Goal
 
-The goal of Insight AI is to move beyond traditional model monitoring by helping users understand **why a model is underperforming and what can be done to improve it**.
+The goal of InsightAI is to move beyond traditional model monitoring by helping users understand **why a model is underperforming and what can be done to improve it.**
 
-Insight AI aims to make model monitoring, diagnosis, experimentation, and optimization part of one integrated workflow.
+InsightAI aims to make model monitoring, diagnosis, experimentation, and continuous model improvement part of one integrated workflow.

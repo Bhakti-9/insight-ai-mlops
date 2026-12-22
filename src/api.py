@@ -13,7 +13,11 @@ import pandas as pd
 from pydantic import BaseModel, Field
 
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form
+import io
+import uuid
+from src.custom_model_service import evaluate_custom_model
+from src.custom_drift_service import detect_custom_data_drift
 
 app = FastAPI(
     title="Insight AI - MLOps Assistant",
@@ -563,3 +567,162 @@ def run_monitoring_api():
             status_code=500,
             detail="Monitoring completed, but its output was not valid JSON.",
         )
+
+# ---------- Custom Model Evaluation ----------
+
+@app.post("/custom-model/evaluate")
+async def evaluate_uploaded_model(
+    model_file: UploadFile = File(...),
+    dataset_file: UploadFile = File(...),
+    target_column: str = Form(...),
+    positive_label: str = Form(...)
+):
+    allowed_extensions = (".pkl", ".joblib")
+
+    if not model_file.filename.lower().endswith(allowed_extensions):
+        raise HTTPException(
+            status_code=400,
+            detail="Upload a .pkl or .joblib model file."
+        )
+
+    if not dataset_file.filename.lower().endswith(".csv"):
+        raise HTTPException(
+            status_code=400,
+            detail="Upload a CSV evaluation dataset."
+        )
+
+    try:
+        model_bytes = await model_file.read()
+        dataset_bytes = await dataset_file.read()
+
+        # Basic upload size limits: 50 MB per file.
+        max_size = 50 * 1024 * 1024
+
+        if len(model_bytes) > max_size or len(dataset_bytes) > max_size:
+            raise HTTPException(
+                status_code=413,
+                detail="Each uploaded file must be 50 MB or smaller."
+            )
+
+        if not model_bytes or not dataset_bytes:
+            raise HTTPException(
+                status_code=400,
+                detail="Uploaded files cannot be empty."
+            )
+
+        # Only load model files from trusted sources.
+        uploaded_model = joblib.load(io.BytesIO(model_bytes))
+
+        evaluation_data = pd.read_csv(io.BytesIO(dataset_bytes))
+
+        if not isinstance(evaluation_data, pd.DataFrame):
+            raise ValueError("Invalid evaluation dataset.")
+
+        result = evaluate_custom_model(
+            model=uploaded_model,
+            evaluation_data=evaluation_data,
+            target_column=target_column,
+            positive_label=positive_label
+        )
+
+        result["model_filename"] = model_file.filename
+        result["dataset_filename"] = dataset_file.filename
+
+        return result
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Custom model evaluation failed: {str(error)}"
+        )
+
+    finally:
+        await model_file.close()
+        await dataset_file.close()
+
+
+# ---------- Custom Data Drift Detection ----------
+
+@app.post("/custom-model/drift")
+async def detect_uploaded_data_drift(
+    reference_file: UploadFile = File(...),
+    incoming_file: UploadFile = File(...),
+    ignored_columns: str = Form("")
+):
+    if not reference_file.filename.lower().endswith(".csv"):
+        raise HTTPException(
+            status_code=400,
+            detail="Reference dataset must be a CSV file."
+        )
+
+    if not incoming_file.filename.lower().endswith(".csv"):
+        raise HTTPException(
+            status_code=400,
+            detail="Incoming dataset must be a CSV file."
+        )
+
+    try:
+        reference_bytes = await reference_file.read()
+        incoming_bytes = await incoming_file.read()
+
+        # Maximum upload size: 50 MB per file.
+        max_size = 50 * 1024 * 1024
+
+        if len(reference_bytes) > max_size or len(incoming_bytes) > max_size:
+            raise HTTPException(
+                status_code=413,
+                detail="Each uploaded file must be 50 MB or smaller."
+            )
+
+        if not reference_bytes or not incoming_bytes:
+            raise HTTPException(
+                status_code=400,
+                detail="Uploaded CSV files cannot be empty."
+            )
+
+        reference_data = pd.read_csv(
+            io.BytesIO(reference_bytes)
+        )
+
+        incoming_data = pd.read_csv(
+            io.BytesIO(incoming_bytes)
+        )
+
+        if reference_data.empty or incoming_data.empty:
+            raise HTTPException(
+                status_code=400,
+                detail="Both datasets must contain rows."
+            )
+
+        ignored_column_list = [
+            column.strip()
+            for column in ignored_columns.split(",")
+            if column.strip()
+        ]
+
+        result = detect_custom_data_drift(
+            reference_data=reference_data,
+            incoming_data=incoming_data,
+            ignored_columns=ignored_column_list
+        )
+
+        result["reference_filename"] = reference_file.filename
+        result["incoming_filename"] = incoming_file.filename
+
+        return result
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Custom data drift detection failed: {str(error)}"
+        )
+
+    finally:
+        await reference_file.close()
+        await incoming_file.close()

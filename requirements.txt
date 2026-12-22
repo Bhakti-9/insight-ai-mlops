@@ -13,3 +13,4 @@ uvicorn
 streamlit
 requests
 python-multipart
+pytest
