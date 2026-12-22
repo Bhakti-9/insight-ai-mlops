@@ -1,4 +1,4 @@
-# InsightAI — AI-Powered Intelligent MLOps Assistant
+﻿# InsightAI â€” AI-Powered Intelligent MLOps Assistant
 
 InsightAI is an AI-powered MLOps platform designed to monitor machine learning models, detect data drift, investigate model performance issues, identify potential root causes, and recommend model improvements.
 
@@ -6,7 +6,7 @@ Unlike traditional model monitoring dashboards, InsightAI focuses on helping use
 
 It follows an intelligent model improvement workflow:
 
-**Monitor → Detect → Diagnose → Recommend → Experiment → Validate → Improve**
+**Monitor â†’ Detect â†’ Diagnose â†’ Recommend â†’ Experiment â†’ Validate â†’ Improve**
 
 The project currently demonstrates its capabilities using a customer churn prediction model.
 
@@ -44,43 +44,43 @@ The project currently demonstrates its capabilities using a customer churn predi
 
 ```text
 InsightAI/
-├── data/
-│   └── customer_churn.csv
-│
-├── models/
-│   ├── experiments/
-│   ├── active_model.pkl
-│   ├── churn_baseline_model.pkl
-│   ├── baseline_report.json
-│   ├── drift_report.json
-│   ├── performance_report.json
-│   ├── diagnostic_report.json
-│   └── root_cause_report.json
-│
-├── src/
-│   ├── api.py
-│   ├── train_model.py
-│   ├── detect_drift.py
-│   ├── custom_drift_service.py
-│   ├── custom_model_service.py
-│   ├── model_evaluator.py
-│   ├── model_diagnostics.py
-│   ├── feature_error_analysis.py
-│   ├── monitor_performance.py
-│   ├── root_cause_analysis.py
-│   ├── explainability.py
-│   ├── recommendation_engine.py
-│   └── experiment_engine.py
-│
-├── tests/
-│   └── test_model_evaluator.py
-│
-├── dashboard.py
-├── Dockerfile
-├── docker-compose.yml
-├── requirements.txt
-├── .gitignore
-└── README.md
+â”œâ”€â”€ data/
+â”‚   â””â”€â”€ customer_churn.csv
+â”‚
+â”œâ”€â”€ models/
+â”‚   â”œâ”€â”€ experiments/
+â”‚   â”œâ”€â”€ active_model.pkl
+â”‚   â”œâ”€â”€ churn_baseline_model.pkl
+â”‚   â”œâ”€â”€ baseline_report.json
+â”‚   â”œâ”€â”€ drift_report.json
+â”‚   â”œâ”€â”€ performance_report.json
+â”‚   â”œâ”€â”€ diagnostic_report.json
+â”‚   â””â”€â”€ root_cause_report.json
+â”‚
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ api.py
+â”‚   â”œâ”€â”€ train_model.py
+â”‚   â”œâ”€â”€ detect_drift.py
+â”‚   â”œâ”€â”€ custom_drift_service.py
+â”‚   â”œâ”€â”€ custom_model_service.py
+â”‚   â”œâ”€â”€ model_evaluator.py
+â”‚   â”œâ”€â”€ model_diagnostics.py
+â”‚   â”œâ”€â”€ feature_error_analysis.py
+â”‚   â”œâ”€â”€ monitor_performance.py
+â”‚   â”œâ”€â”€ root_cause_analysis.py
+â”‚   â”œâ”€â”€ explainability.py
+â”‚   â”œâ”€â”€ recommendation_engine.py
+â”‚   â””â”€â”€ experiment_engine.py
+â”‚
+â”œâ”€â”€ tests/
+â”‚   â””â”€â”€ test_model_evaluator.py
+â”‚
+â”œâ”€â”€ dashboard.py
+â”œâ”€â”€ Dockerfile
+â”œâ”€â”€ docker-compose.yml
+â”œâ”€â”€ requirements.txt
+â”œâ”€â”€ .gitignore
+â””â”€â”€ README.md
 ```
 
 ## How InsightAI Works
@@ -99,7 +99,7 @@ InsightAI/
 
 ```bash
 git clone https://github.com/Bhakti-9/insight-ai-mlops.git
-cd ai-mlops-assistant
+cd insight-ai-mlops
 ```
 
 ### 2. Create and activate a virtual environment
@@ -188,3 +188,15 @@ The platform combines model monitoring, explainability, diagnostics, recommendat
 The goal of InsightAI is to move beyond traditional model monitoring by helping users understand **why a model is underperforming and what can be done to improve it.**
 
 InsightAI aims to make model monitoring, diagnosis, experimentation, and continuous model improvement part of one integrated workflow.
+
+## Continuous Integration
+
+InsightAI uses GitHub Actions to automatically run the Pytest suite whenever code is pushed to the `main` branch or a pull request targets `main`.
+Workflow configuration:
+`.github/workflows/tests.yml`
+The automated test suite currently contains 35 tests covering model evaluation, custom model evaluation, drift detection, and API endpoints.
+
+## Architecture Documentation
+
+For detailed system architecture, component responsibilities, application workflows, API integration, and deployment design, see:
+[System Architecture](docs/ARCHITECTURE.md)
